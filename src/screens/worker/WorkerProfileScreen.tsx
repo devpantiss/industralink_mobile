@@ -1,3 +1,4 @@
+import { tWorkerTrade } from '../../lib/customTrade';
 import { errorText } from '../../lib/errors';
 import { GradientFill } from '../../components/ui/GradientFill';
 import { ProgressBar, ProgressRing } from '../../components/ui/Progress';
@@ -30,7 +31,6 @@ import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import {
-  TRADE_LABEL,
   EXPERIENCE_LABEL,
   SHIFT_LABEL,
   DOC_TYPE_LABEL,
@@ -218,7 +218,7 @@ export const WorkerProfileScreen: React.FC = () => {
               </View>
 
               <Text style={[styles.profileTradeSubtitle, { color: colors.inkSecondary }]}>
-                {profile.trade ? t(TRADE_LABEL[profile.trade]) : t('Trade not added')} · {formatPhone(profile.phone)}
+                {tWorkerTrade(profile) ?? t('Trade not added')} · {formatPhone(profile.phone)}
               </Text>
             </View>
           </View>
@@ -285,7 +285,7 @@ export const WorkerProfileScreen: React.FC = () => {
 
               <DefinitionRow
                 label={t('Trade')}
-                value={profile.trade ? t(TRADE_LABEL[profile.trade]) : '—'}
+                value={tWorkerTrade(profile) ?? '—'}
               />
               <DefinitionRow
                 label={t('Experience')}

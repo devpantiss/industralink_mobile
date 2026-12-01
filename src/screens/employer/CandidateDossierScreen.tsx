@@ -1,3 +1,4 @@
+import { workerTrade } from '../../lib/customTrade';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { GradientFill } from '../../components/ui/GradientFill';
 import { KeyboardScrollView } from '../../components/ui/KeyboardScrollView';
@@ -37,7 +38,6 @@ import {
   DOC_TYPE_LABEL,
   EXPERIENCE_LABEL,
   STAGE_LABEL,
-  TRADE_LABEL,
 } from '../../lib/labels';
 import { formatBytes, formatPhone, timeAgo, formatDate, formatDateTime, formatNumber } from '../../lib/format';
 import { ageOf } from '../../lib/dob';
@@ -153,7 +153,7 @@ export const CandidateDossierScreen: React.FC<Props> = ({ route, navigation }) =
                 <Text style={[styles.workerName, { color: colors.ink }]}>{w.name}</Text>
               </View>
               <Text style={[styles.workerTrade, { color: colors.inkSecondary }]}>
-                {w.trade ? TRADE_LABEL[w.trade] : '—'} · {w.experience ? EXPERIENCE_LABEL[w.experience] : '—'}
+                {workerTrade(w) ?? '—'} · {w.experience ? EXPERIENCE_LABEL[w.experience] : '—'}
               </Text>
               <Text style={[styles.workerLoc, { color: colors.inkMuted }]}>
                 {w.location ? `${w.location.city}, ${w.location.state}` : '—'}

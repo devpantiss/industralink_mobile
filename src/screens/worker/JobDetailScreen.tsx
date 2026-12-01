@@ -1,3 +1,4 @@
+import { tSector } from '../../lib/customSector';
 import React, { useState } from 'react';
 import { Glass } from '../../components/ui/Glass';
 import { Button } from '../../components/ui/Button';
@@ -40,7 +41,7 @@ import { ApplyModal, ReportModal } from '../../components/domain/JobActions';
 import { workerApi } from '../../api/workerApi';
 import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
-import { EXPERIENCE_LABEL, PAY_TYPE_LABEL, SECTOR_LABEL, SHIFT_LABEL } from '../../lib/labels';
+import { EXPERIENCE_LABEL, PAY_TYPE_LABEL, SHIFT_LABEL } from '../../lib/labels';
 import { formatDate, timeAgo } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import type { JobForWorker } from '../../types';
@@ -354,7 +355,7 @@ export const JobDetailScreen: React.FC = () => {
                   <View style={[styles.coFactCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     <Text style={[styles.coFactLabel, { color: colors.inkMuted }]}>{t('Industry')}</Text>
                     <Text style={[styles.coFactValue, { color: colors.ink }]}>
-                      {t(SECTOR_LABEL[companyData.company.sector])}
+                      {tSector(companyData.company)}
                     </Text>
                   </View>
 

@@ -1,3 +1,4 @@
+import { tSector } from '../../lib/customSector';
 import React from 'react';
 import { GradientFill } from '../../components/ui/GradientFill';
 import { HeaderButton } from '../../components/layout/AppHeader';
@@ -29,7 +30,6 @@ import { BannerArt } from '../../components/ui/BannerArt';
 import { workerApi } from '../../api/workerApi';
 import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
-import { SECTOR_LABEL } from '../../lib/labels';
 import { t } from '../../lib/i18n';
 import type { JobForWorker } from '../../types';
 
@@ -118,7 +118,7 @@ export const CompanyDetailScreen: React.FC = () => {
             <View style={styles.metaItem}>
               <Briefcase size={14} color={colors.inkSecondary} />
               <Text style={[styles.metaText, { color: colors.inkSecondary }]}>
-                {t(SECTOR_LABEL[c.sector])}
+                {tSector(c)}
               </Text>
             </View>
 

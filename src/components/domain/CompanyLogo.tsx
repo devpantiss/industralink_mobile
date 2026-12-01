@@ -17,6 +17,7 @@ const SECTOR_GLYPH: Record<Sector, string> = {
   automotive: 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z',
   mining: 'M1.5 20 9 6.5l4.2 7 2.3-3.5L22.5 20z',
   petroleum: 'M12 2.5s7.5 7.8 7.5 12.5a7.5 7.5 0 0 1-15 0C4.5 10.3 12 2.5 12 2.5z',
+  other: 'M3 21V10l6 4v-4l6 4V3h6v18z',
 };
 
 export function companyColor(name: string): string {

@@ -3,6 +3,17 @@
  * Keep the same plain style: short words people use every day.
  */
 export const EXTRA_HI: Record<string, string> = {
+  'Your industry': 'आपकी इंडस्ट्री',
+  'Write your industry.': 'अपनी इंडस्ट्री लिखें।',
+  'Write only the name of your industry, like Textiles or Cement.': 'सिर्फ़ इंडस्ट्री का नाम लिखें, जैसे कपड़ा या सीमेंट।',
+  'Workers will see this on your company and jobs.': 'कामगारों को यह आपकी कंपनी और नौकरियों पर दिखेगा।',
+  'e.g. Textiles, cement, food processing': 'जैसे कपड़ा, सीमेंट, फ़ूड प्रोसेसिंग',
+  'Not given': 'नहीं दिया गया',
+  'Write what work you do.': 'लिखें कि आप क्या काम करते हैं।',
+  'Write only the name of your work, like Plumber or Painter.': 'सिर्फ़ अपने काम का नाम लिखें, जैसे प्लंबर या पेंटर।',
+  'Your work': 'आपका काम',
+  'e.g. Plumber, painter, mason': 'जैसे प्लंबर, पेंटर, राज मिस्त्री',
+  'Companies will see this on your profile.': 'कंपनियों को यह आपकी प्रोफ़ाइल में दिखेगा।',
   'Google sign-in is not available on this phone yet.': 'इस फ़ोन पर अभी Google से साइन इन नहीं हो सकता।',
   'Update Google Play services on this phone, then try again.': 'इस फ़ोन में Google Play services अपडेट करें, फिर कोशिश करें।',
   'Google sign-in is not set up correctly yet. Please use email for now.': 'Google साइन इन अभी ठीक से चालू नहीं है। अभी ईमेल से लॉग इन करें।',
@@ -236,6 +247,17 @@ export const EXTRA_HI: Record<string, string> = {
 };
 
 export const EXTRA_OR: Record<string, string> = {
+  'Your industry': 'ଆପଣଙ୍କ ଶିଳ୍ପ',
+  'Write your industry.': 'ଆପଣଙ୍କ ଶିଳ୍ପ ଲେଖନ୍ତୁ।',
+  'Write only the name of your industry, like Textiles or Cement.': 'କେବଳ ଶିଳ୍ପର ନାମ ଲେଖନ୍ତୁ, ଯେପରି ବସ୍ତ୍ର କିମ୍ବା ସିମେଣ୍ଟ।',
+  'Workers will see this on your company and jobs.': 'ଶ୍ରମିକମାନେ ଏହା ଆପଣଙ୍କ କମ୍ପାନି ଓ ଚାକିରିରେ ଦେଖିବେ।',
+  'e.g. Textiles, cement, food processing': 'ଯେପରି ବସ୍ତ୍ର, ସିମେଣ୍ଟ, ଖାଦ୍ୟ ପ୍ରକ୍ରିୟାକରଣ',
+  'Not given': 'ଦିଆଯାଇନାହିଁ',
+  'Write what work you do.': "ଆପଣ କ'ଣ କାମ କରନ୍ତି ଲେଖନ୍ତୁ।",
+  'Write only the name of your work, like Plumber or Painter.': 'କେବଳ ଆପଣଙ୍କ କାମର ନାମ ଲେଖନ୍ତୁ, ଯେପରି ପ୍ଲମ୍ବର କିମ୍ବା ପେଣ୍ଟର।',
+  'Your work': 'ଆପଣଙ୍କ କାମ',
+  'e.g. Plumber, painter, mason': 'ଯେପରି ପ୍ଲମ୍ବର, ପେଣ୍ଟର, ରାଜମିସ୍ତ୍ରୀ',
+  'Companies will see this on your profile.': 'କମ୍ପାନିମାନେ ଏହା ଆପଣଙ୍କ ପ୍ରୋଫାଇଲରେ ଦେଖିବେ।',
   'Google sign-in is not available on this phone yet.': 'ଏହି ଫୋନରେ ଏବେ Google ସାଇନ୍ ଇନ୍ ହେବ ନାହିଁ।',
   'Update Google Play services on this phone, then try again.': 'ଏହି ଫୋନରେ Google Play services ଅପଡେଟ୍ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'Google sign-in is not set up correctly yet. Please use email for now.': 'Google ସାଇନ୍ ଇନ୍ ଏବେ ଠିକ୍ ଭାବେ ଚାଲୁ ନାହିଁ। ଏବେ ଇମେଲରେ ଲଗ୍ ଇନ୍ କରନ୍ତୁ।',

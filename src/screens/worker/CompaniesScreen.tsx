@@ -1,3 +1,4 @@
+import { tSector } from '../../lib/customSector';
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList, Pressable } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -86,7 +87,7 @@ export const CompaniesScreen: React.FC = () => {
                 <BadgeCheck size={15} color={colors.primary} />
               </View>
               <Text style={[styles.meta, { color: colors.inkSecondary }]} numberOfLines={1}>
-                {t(SECTOR_LABEL[company.sector])} · {company.location.city}
+                {tSector(company)} · {company.location.city}
               </Text>
               <Text style={[styles.jobs, { color: openJobs > 0 ? colors.successFg : colors.inkMuted }]}>
                 {openJobs === 1 ? t('{n} open job', { n: openJobs }) : t('{n} open jobs', { n: openJobs })}

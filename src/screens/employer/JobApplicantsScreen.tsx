@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
   note: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', borderRadius: 10, padding: 10, marginTop: 8 },
   noteText: { flex: 1, fontSize: 13, lineHeight: 18 },
-  sticky: { paddingTop: 12, paddingBottom: 10, gap: 10 },
+  sticky: { paddingTop: 12, paddingBottom: 10 },
   steps: { paddingHorizontal: 16, gap: 8 },
   step: {
     flexDirection: 'row',
@@ -313,6 +313,7 @@ const styles = StyleSheet.create({
   stepText: { fontSize: 13, fontWeight: '600' },
   stepCount: { fontSize: 12, fontWeight: '700' },
   search: {
+    marginTop: 12, // not `gap` on sticky: a sticky header's style goes to an outer wrapper
     marginHorizontal: 16,
     height: 44,
     borderRadius: 22,

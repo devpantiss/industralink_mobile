@@ -1,3 +1,4 @@
+import { workerTrade } from '../../lib/customTrade';
 import React from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { Check, ChevronRight, FileText } from '../ui/icons';
@@ -5,7 +6,7 @@ import { Text } from '../ui/Text';
 import { Avatar } from '../ui/Avatar';
 import { PressableScale } from '../ui/PressableScale';
 import { useUiStore } from '../../store/uiStore';
-import { EXPERIENCE_LABEL, STAGE_LABEL, TRADE_LABEL } from '../../lib/labels';
+import { EXPERIENCE_LABEL, STAGE_LABEL } from '../../lib/labels';
 import { timeAgo, formatNumber } from '../../lib/format';
 import { ageOf } from '../../lib/dob';
 import type { ThemeColors } from '../../theme/colors';
@@ -75,7 +76,7 @@ export const CandidateRow: React.FC<Props> = ({ candidate: c, onPress, showJob =
             {isNew && <View style={[styles.newDot, { backgroundColor: colors.primary }]} accessibilityLabel="Not seen yet" />}
           </View>
           <Text style={[styles.meta, { color: colors.inkSecondary }]} numberOfLines={1}>
-            {[w.trade && TRADE_LABEL[w.trade], w.experience && EXPERIENCE_LABEL[w.experience], w.location?.city]
+            {[workerTrade(w), w.experience && EXPERIENCE_LABEL[w.experience], w.location?.city]
               .filter(Boolean)
               .join(' · ')}
           </Text>

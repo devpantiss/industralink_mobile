@@ -1,3 +1,5 @@
+import { CustomTradeInput } from '../../components/domain/OtherInput';
+import { customTradeError, tradeFields } from '../../lib/customTrade';
 import { errorText, isValidPhone } from '../../lib/errors';
 import { LinearGradient } from 'expo-linear-gradient';
 import { gradients } from '../../theme/effects';
@@ -48,6 +50,8 @@ export const WorkerWelcomeScreen: React.FC = () => {
   const kind = kinds[step]!;
   const [phone, setPhone] = useState('');
   const [trade, setTrade] = useState<Trade | undefined>();
+  const [customTrade, setCustomTrade] = useState('');
+  const [tradeError, setTradeError] = useState<string | undefined>();
   const [experience, setExperience] = useState<ExperienceBand | undefined>();
   const [dob, setDob] = useState({ d: '', m: '', y: '' });
   const [city, setCity] = useState('');
@@ -103,13 +107,15 @@ export const WorkerWelcomeScreen: React.FC = () => {
 
   const next = () => {
     const e = validate();
+    const otherError = kind === 'work' && trade === 'other' ? customTradeError(customTrade) : undefined;
     setError(e);
-    if (e) return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+    setTradeError(otherError);
+    if (e || otherError) return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     if (kind === 'phone') return savePhone.mutate(phone);
     if (step < STEPS - 1) return setStep(step + 1);
     const iso = joinDob(dob);
     save.mutate({
-      trade,
+      ...tradeFields(trade, customTrade),
       experience,
       dob: iso === 'invalid' ? undefined : iso,
       location: { city: city.trim(), state: state! },
@@ -185,8 +191,24 @@ export const WorkerWelcomeScreen: React.FC = () => {
             <Chips
               options={(Object.keys(TRADE_LABEL) as Trade[]).map((k) => ({ key: k, label: t(TRADE_LABEL[k]), icon: TRADE_ICON[k] }))}
               value={trade}
-              onPick={(k) => setTrade(k as Trade)}
+              onPick={(k) => {
+                setTrade(k as Trade);
+                setTradeError(undefined);
+                setError(undefined);
+              }}
             />
+            {trade === 'other' && (
+              <CustomTradeInput
+                value={customTrade}
+                onChange={(v) => {
+                  setCustomTrade(v);
+                  setTradeError(undefined);
+                }}
+                error={tradeError}
+                // Not when coming back to this screen with the text already written.
+                autoFocus={!customTrade}
+              />
+            )}
             <Label text={t('Experience')} />
             <Chips
               options={(Object.keys(EXPERIENCE_LABEL) as ExperienceBand[]).map((k) => ({ key: k, label: t(EXPERIENCE_LABEL[k]) }))}

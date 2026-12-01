@@ -33,6 +33,7 @@ export const SECTOR_LABEL: Record<Sector, string> = {
   petroleum: 'Oil & Gas',
   logistics: 'Logistics',
   automotive: 'Automotive',
+  other: 'Other',
 };
 
 export const EXPERIENCE_LABEL: Record<ExperienceBand, string> = {

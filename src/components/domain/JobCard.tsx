@@ -1,3 +1,4 @@
+import { tSector } from '../../lib/customSector';
 import React from 'react';
 import {
   View,
@@ -10,7 +11,7 @@ import { SaveButton } from './SaveButton';
 import type { JobForWorker } from '../../types';
 import { CompanyLogo } from './CompanyLogo';
 import { payShort } from './JobBits';
-import { EXPERIENCE_LABEL, SECTOR_LABEL, SHIFT_LABEL } from '../../lib/labels';
+import { EXPERIENCE_LABEL, SHIFT_LABEL } from '../../lib/labels';
 import { formatDate, timeAgo } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { PressableScale } from '../ui/PressableScale';
@@ -68,7 +69,7 @@ export const JobCard: React.FC<JobCardProps> = ({
             {job.title}
           </Text>
           <Text style={[styles.metaSubtitle, { color: colors.inkMuted }]} numberOfLines={1}>
-            {job.location.city} · {t(SECTOR_LABEL[job.sector])}
+            {job.location.city} · {tSector(job)}
           </Text>
         </View>
 

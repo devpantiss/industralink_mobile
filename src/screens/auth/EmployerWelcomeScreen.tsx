@@ -1,3 +1,5 @@
+import { CustomSectorInput } from '../../components/domain/OtherInput';
+import { customSectorError, sectorFields } from '../../lib/customSector';
 import React, { useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { gradients } from '../../theme/effects';
@@ -35,6 +37,8 @@ export const EmployerWelcomeScreen: React.FC = () => {
   const [name, setName] = useState(user?.companyName ?? '');
   const [hiringType, setHiringType] = useState<HiringType | undefined>();
   const [sector, setSector] = useState<Sector | undefined>();
+  const [customSector, setCustomSector] = useState('');
+  const [sectorError, setSectorError] = useState<string | undefined>();
   const [gst, setGst] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState<string | undefined>();
@@ -47,7 +51,7 @@ export const EmployerWelcomeScreen: React.FC = () => {
       await employerApi.updateCompany({
         name: name.trim(),
         hiringType,
-        sector,
+        ...sectorFields(sector, customSector),
         gstNumber: gst || undefined,
         location: { city: city.trim(), state: state! },
         hrName: hrName.trim(),
@@ -79,8 +83,10 @@ export const EmployerWelcomeScreen: React.FC = () => {
 
   const next = () => {
     const e = validate();
+    const otherError = step === 0 && sector === 'other' ? customSectorError(customSector) : undefined;
     setError(e);
-    if (e) return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+    setSectorError(otherError);
+    if (e || otherError) return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     if (step < STEPS - 1) return setStep(step + 1);
     save.mutate();
   };
@@ -128,8 +134,24 @@ export const EmployerWelcomeScreen: React.FC = () => {
             <Chips
               options={(Object.keys(SECTOR_LABEL) as Sector[]).map((k) => ({ key: k, label: t(SECTOR_LABEL[k]) }))}
               value={sector}
-              onPick={(k) => setSector(k as Sector)}
+              onPick={(k) => {
+                setSector(k as Sector);
+                setSectorError(undefined);
+                setError(undefined);
+              }}
             />
+            {sector === 'other' && (
+              <CustomSectorInput
+                value={customSector}
+                onChange={(v) => {
+                  setCustomSector(v);
+                  setSectorError(undefined);
+                }}
+                error={sectorError}
+                // Not when coming back to this screen with the text already written.
+                autoFocus={!customSector}
+              />
+            )}
             <Input
               label={t('GST number (optional now)')}
               value={gst}

@@ -1,3 +1,4 @@
+import { jobsForTrade, tWorkerTrade } from '../../lib/customTrade';
 import React, { useMemo, useState } from 'react';
 import { Toggle } from '../../components/ui/Toggle';
 import { useTabBarSpace } from '../../components/layout/TabBar';
@@ -33,7 +34,6 @@ import { workerApi } from '../../api/workerApi';
 import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
-import { TRADE_LABEL } from '../../lib/labels';
 import { formatDateTime } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import type { JobForWorker } from '../../types';
@@ -63,10 +63,11 @@ export const WorkerHomeScreen: React.FC = () => {
 
   const summaryQuery = useQuery({ queryKey: queryKeys.worker.summary, queryFn: () => workerApi.getSummary() });
   const profileQuery = useQuery({ queryKey: queryKeys.worker.profile, queryFn: () => workerApi.getProfile() });
-  const trade = profileQuery.data?.trade;
+  const trade = profileQuery.data && tWorkerTrade(profileQuery.data);
+  const forYouFilter = jobsForTrade(profileQuery.data);
   const forYouQuery = useQuery({
-    queryKey: queryKeys.worker.jobs({ forYou: trade }),
-    queryFn: () => workerApi.searchJobs({ trade, sort: 'nearest' }),
+    queryKey: queryKeys.worker.jobs({ forYou: forYouFilter }),
+    queryFn: () => workerApi.searchJobs({ ...forYouFilter, sort: 'nearest' }),
     enabled: profileQuery.isSuccess,
   });
   const latestQuery = useQuery({
@@ -128,7 +129,7 @@ export const WorkerHomeScreen: React.FC = () => {
           subtitle={
             trade && profile?.location
               ? t('Jobs matched to your trade ({trade}) and location ({city}).', {
-                  trade: t(TRADE_LABEL[trade]),
+                  trade,
                   city: profile.location.city,
                 })
               : t('New verified jobs are added every day.')

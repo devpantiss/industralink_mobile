@@ -32,6 +32,7 @@ export const SECTOR_ICONS: Record<Sector, any> = {
   petroleum: Fuel,
   logistics: Truck,
   automotive: Car,
+  other: Factory,
 };
 
 const BENEFIT_ICONS: Record<Benefit, any> = {

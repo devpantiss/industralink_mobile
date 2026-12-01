@@ -1,3 +1,5 @@
+import { CustomTradeInput } from './OtherInput';
+import { customTradeError, tradeFields } from '../../lib/customTrade';
 import { errorText } from '../../lib/errors';
 import { GradientFill } from '../ui/GradientFill';
 import { Chip } from '../ui/Chip';
@@ -111,12 +113,16 @@ const EditForm: React.FC<{ section: ProfileSection; profile: WorkerProfile; onCl
     if (section === 'work') {
       const h = hours.trim() ? Number(hours) : undefined;
       if (h !== undefined && (!Number.isFinite(h) || h < 0 || h > 5000)) e.hours = t('Enter the number of hours, like 40.');
+      if (d.trade === 'other') {
+        const problem = customTradeError(d.customTrade);
+        if (problem) e.trade = problem;
+      }
       const badRow = (d.workHistory ?? []).findIndex((w) => !w.role.trim() || !w.company.trim());
       if (badRow >= 0) e.history = t('Fill the job title and company, or remove the empty row.');
       const badYears = (d.workHistory ?? []).some((w) => w.from && w.to && w.to < w.from);
       if (badYears) e.history = t('The end year cannot be before the start year.');
       changes = {
-        trade: d.trade,
+        ...tradeFields(d.trade, d.customTrade),
         experience: d.experience,
         qualifications: d.qualifications,
         licences: d.licences,
@@ -182,9 +188,22 @@ const EditForm: React.FC<{ section: ProfileSection; profile: WorkerProfile; onCl
               <ChipRow
                 options={(Object.keys(TRADE_LABEL) as Trade[]).map((k) => ({ key: k, label: t(TRADE_LABEL[k]) }))}
                 selected={d.trade ? [d.trade] : []}
-                onToggle={(k) => set({ trade: k as Trade })}
+                onToggle={(k) => {
+                  set({ trade: k as Trade });
+                  setErrors(({ trade: _old, ...rest }) => rest);
+                }}
               />
             </Group>
+            {d.trade === 'other' && (
+              <CustomTradeInput
+                value={d.customTrade ?? ''}
+                onChange={(customTrade) => {
+                  set({ customTrade });
+                  setErrors(({ trade: _old, ...rest }) => rest);
+                }}
+                error={errors.trade}
+              />
+            )}
             <Group label={t('Experience')}>
               <ChipRow
                 options={(Object.keys(EXPERIENCE_LABEL) as ExperienceBand[]).map((k) => ({ key: k, label: t(EXPERIENCE_LABEL[k]) }))}

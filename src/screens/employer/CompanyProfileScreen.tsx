@@ -1,3 +1,5 @@
+import { CustomSectorInput } from '../../components/domain/OtherInput';
+import { customSectorError, sectorFields, tSector } from '../../lib/customSector';
 import { errorText } from '../../lib/errors';
 import { KeyboardScrollView } from '../../components/ui/KeyboardScrollView';
 import { VerificationBanner } from '../../components/domain/VerificationBanner';
@@ -42,7 +44,7 @@ export const CompanyProfileScreen: React.FC = () => {
 
   const save = useMutation({
     mutationFn: (next: Company) =>
-      employerApi.updateCompany({ ...next, sites: (next.sites ?? []).map((x) => x.trim()).filter(Boolean) }),
+      employerApi.updateCompany({ ...next, ...sectorFields(next.sector, next.customSector), sites: (next.sites ?? []).map((x) => x.trim()).filter(Boolean) }),
     onSuccess: (saved) => {
       qc.setQueryData(queryKeys.employer.company, saved);
       setDraft(undefined);
@@ -52,7 +54,7 @@ export const CompanyProfileScreen: React.FC = () => {
   });
 
   const resubmit = useMutation({
-    mutationFn: (next: Company) => employerApi.updateCompany({ ...next, resubmit: true } as Partial<Company>),
+    mutationFn: (next: Company) => employerApi.updateCompany({ ...next, ...sectorFields(next.sector, next.customSector), resubmit: true } as Partial<Company>),
     onSuccess: (saved) => {
       qc.setQueryData(queryKeys.employer.company, saved);
       setDraft(undefined);
@@ -105,9 +107,12 @@ export const CompanyProfileScreen: React.FC = () => {
   const set = (changes: Partial<Company>) => setDraft({ ...c, ...changes });
   const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(q.data);
 
-  const submit = () => {
+  /** Runs `then` only when every field is fine; otherwise shows the errors. */
+  const ifValid = (then: () => void) => {
     const e: Record<string, string> = {};
     if (!c.name.trim()) e.name = 'Enter the company name.';
+    const otherError = c.sector === 'other' ? customSectorError(c.customSector) : undefined;
+    if (otherError) e.customSector = otherError;
     if (!c.location.city.trim()) e.city = 'Enter the city of your main site.';
     if (!c.location.state.trim()) e.state = 'Enter the state.';
     if (c.hrPhone && !/^[6-9]\d{9}$/.test(c.hrPhone)) e.hrPhone = 'Enter a 10-digit mobile number.';
@@ -115,8 +120,9 @@ export const CompanyProfileScreen: React.FC = () => {
     if (c.gstNumber && !GSTIN.test(c.gstNumber)) e.gst = 'A GST number has 15 characters, like 21ABCDE1234F1Z5.';
     setErrors(e);
     if (Object.keys(e).length) return showToast('Please fix the highlighted fields.', 'error');
-    save.mutate(c);
+    then();
   };
+  const submit = () => ifValid(() => save.mutate(c));
 
   const approved = c.verification === 'approved';
 
@@ -137,7 +143,7 @@ export const CompanyProfileScreen: React.FC = () => {
             <Button
               label="Send again for review"
               loading={resubmit.isPending}
-              onPress={() => resubmit.mutate(c)}
+              onPress={() => ifValid(() => resubmit.mutate(c))}
               style={{ marginTop: 12 }}
             />
           ) : null}
@@ -149,7 +155,7 @@ export const CompanyProfileScreen: React.FC = () => {
                 {c.name || 'Your company'}
               </Text>
               <Text style={[styles.meta, { color: colors.inkSecondary }]} numberOfLines={1}>
-                {SECTOR_LABEL[c.sector]} · {c.location.city || 'City'}
+                {tSector(c)} · {c.location.city || 'City'}
               </Text>
               <View
                 style={[styles.verify, { backgroundColor: approved ? colors.successBg : colors.warningBg }]}
@@ -178,8 +184,21 @@ export const CompanyProfileScreen: React.FC = () => {
               label="Industry"
               options={(Object.keys(SECTOR_LABEL) as Sector[]).map((k) => ({ key: k, label: SECTOR_LABEL[k] }))}
               value={c.sector}
-              onChange={(sector) => set({ sector })}
+              onChange={(sector) => {
+                set({ sector });
+                setErrors(({ customSector: _old, ...rest }) => rest);
+              }}
             />
+            {c.sector === 'other' && (
+              <CustomSectorInput
+                value={c.customSector ?? ''}
+                onChange={(customSector) => {
+                  set({ customSector });
+                  setErrors(({ customSector: _old, ...rest }) => rest);
+                }}
+                error={errors.customSector}
+              />
+            )}
             <ChipField
               label="Company size (people)"
               options={SIZES.map((k) => ({ key: k, label: k }))}

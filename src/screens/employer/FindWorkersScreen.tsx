@@ -1,3 +1,6 @@
+import { workerTrade } from '../../lib/customTrade';
+import { useDebounced } from '../../lib/useDebounced';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { errorText } from '../../lib/errors';
 import { GradientFill } from '../../components/ui/GradientFill';
 import { useTabBarSpace } from '../../components/layout/TabBar';
@@ -11,7 +14,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Text, TextInput } from '../../components/ui/Text';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Search,
   Send,
@@ -39,6 +42,15 @@ import type { TalentProfile, Trade } from '../../types';
 import { shadows } from '../../theme/shadows';
 import { EmptyState } from '../../components/ui/EmptyState';
 
+const isBlocked = (e: unknown) => ['NOT_VERIFIED', 'DISABLED'].includes((e as { code?: string })?.code ?? '');
+
+/** These codes have a worker's wording in errorText; here HR gets the server's own sentence. */
+const inviteErrorText = (e: unknown) => {
+  const { code, message } = e as { code?: string; message?: string };
+  const own = ['ALREADY_APPLIED', 'ALREADY_INVITED', 'JOB_CLOSED', 'NOT_FOUND', 'NOT_VERIFIED', 'DISABLED'];
+  return code && message && own.includes(code) ? message : errorText(e, 'Could not send the invite. Please try again.');
+};
+
 export const FindWorkersScreen: React.FC = () => {
   const { colors, showToast } = useUiStore();
   const tabSpace = useTabBarSpace();
@@ -46,16 +58,21 @@ export const FindWorkersScreen: React.FC = () => {
 
   const [q, setQ] = useState('');
   const [trade, setTrade] = useState<Trade | ''>('');
-  const city = '';
   const [invitingWorker, setInvitingWorker] = useState<TalentProfile | null>(null);
   const [selectedJobId, setSelectedJobId] = useState<string>('');
 
-  const { data: workers, isLoading } = useQuery({
-    queryKey: queryKeys.employer.talent({ trade: trade || undefined, city: city || undefined }),
-    queryFn: () => employerApi.searchTalent({ trade: trade || undefined, city: city || undefined }),
+  const params = { q: useDebounced(q.trim()) || undefined, trade: trade || undefined };
+  const search = useQuery({
+    queryKey: queryKeys.employer.talent(params),
+    queryFn: () => employerApi.searchTalent(params),
+    placeholderData: keepPreviousData,
+    // Not allowed right now: asking again won't help.
+    retry: (n, e) => !isBlocked(e) && n < 2,
   });
+  const workers = search.data ?? [];
+  const company = useQuery({ queryKey: queryKeys.employer.company, queryFn: () => employerApi.getCompany() });
 
-  const { data: activeJobs } = useQuery({
+  const { data: activeJobs, isSuccess: jobsLoaded } = useQuery({
     queryKey: queryKeys.employer.jobs('active'),
     queryFn: () => employerApi.getJobs('active'),
   });
@@ -69,7 +86,10 @@ export const FindWorkersScreen: React.FC = () => {
       showToast(`Invite sent to ${invitingWorker?.name ?? 'the worker'}`, 'success');
       setInvitingWorker(null);
     },
-    onError: (e) => showToast(errorText(e, 'Could not send the invite. Please try again.'), 'error'),
+    onError: (e) => {
+      showToast(inviteErrorText(e), 'error');
+      qc.invalidateQueries({ queryKey: ['employer', 'talent'] });
+    },
   });
 
   const openInvite = (w: TalentProfile) => {
@@ -77,16 +97,6 @@ export const FindWorkersScreen: React.FC = () => {
     setSelectedJobId(first?.id ?? '');
     setInvitingWorker(w);
   };
-
-  const filtered = (workers ?? []).filter((w) => {
-    if (!q.trim()) return true;
-    const s = q.toLowerCase();
-    return (
-      w.name.toLowerCase().includes(s) ||
-      (w.skills && w.skills.some((sk) => sk.toLowerCase().includes(s))) ||
-      (w.licences && w.licences.some((l) => l.toLowerCase().includes(s)))
-    );
-  });
 
   return (
     <Screen edges={['top']}>
@@ -110,6 +120,7 @@ export const FindWorkersScreen: React.FC = () => {
             onChangeText={setQ}
             placeholder={t('Skill, licence or name (e.g. MIG, DGMS)')}
             placeholderTextColor={colors.placeholder}
+            maxLength={100}
             style={[styles.searchInput, { color: colors.ink }]}
           />
           {q.length > 0 && (
@@ -167,12 +178,19 @@ export const FindWorkersScreen: React.FC = () => {
         </View>
 
         {/* Workers List */}
-        {isLoading ? (
+        {search.isLoading ? (
           <ListSkeleton />
-        ) : filtered.length === 0 ? (
+        ) : search.isError && isBlocked(search.error) ? (
+          // A company waiting for approval already sees the banner on top.
+          company.data && company.data.verification !== 'approved' ? null : (
+            <EmptyState art="people" title={t('Find workers')} description={search.error.message} />
+          )
+        ) : search.isError ? (
+          <ErrorState onRetry={() => search.refetch()} />
+        ) : workers.length === 0 ? (
           <EmptyState art="people" title={t('No workers match')} description={t('Try fewer filters, or search another trade.')} />
         ) : (
-          filtered.map((w) => (
+          workers.map((w) => (
             <View
               key={w.userId}
               style={[styles.workerCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
@@ -182,10 +200,10 @@ export const FindWorkersScreen: React.FC = () => {
                 <View style={{ flex: 1 }}>
                   <Text style={[styles.workerName, { color: colors.ink }]}>{w.name}</Text>
                   <Text style={[styles.workerTrade, { color: colors.inkSecondary }]}>
-                    {w.trade ? TRADE_LABEL[w.trade] : 'Trade not given'} · {w.experience ? EXPERIENCE_LABEL[w.experience] : '—'}
+                    {workerTrade(w) ?? 'Trade not given'} · {w.experience ? EXPERIENCE_LABEL[w.experience] : '—'}
                   </Text>
                   <Text style={[styles.workerLocation, { color: colors.inkMuted }]}>
-                    {w.location ? `${w.location.city}, ${w.location.state}` : '—'}
+                    {w.location ? [w.location.city, w.location.state].filter(Boolean).join(', ') : '—'}
                     {w.willingToRelocate ? ' · ready to move' : ''}
                   </Text>
                 </View>
@@ -226,9 +244,10 @@ export const FindWorkersScreen: React.FC = () => {
               <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                 <Text style={[styles.availabilityText, { color: colors.inkMuted }]}>
                   {AVAILABILITY_LABEL[w.availability]}
+                  {w.appliedTo.length > 0 ? ' · Already applied' : w.invitedTo.length > 0 ? ` · Invited to ${w.invitedTo.length}` : ''}
                 </Text>
 
-                {w.invitedTo.length > 0 ? (
+                {jobsLoaded && activeJobs.length > 0 && activeJobs.every((j) => w.invitedTo.includes(j.id) || w.appliedTo.includes(j.id)) ? (
                   <View style={[styles.inviteBtn, { backgroundColor: colors.successBg }]}>
                     <CheckCircle2 size={14} color={colors.successFg} />
                     <Text style={[styles.inviteBtnText, { color: colors.successFg }]}>Invited</Text>
@@ -273,6 +292,9 @@ export const FindWorkersScreen: React.FC = () => {
       >
         <Text style={[styles.selectJobLabel, { color: colors.ink }]}>Which job?</Text>
         <View style={styles.jobOptions}>
+          {jobsLoaded && activeJobs.length === 0 ? (
+            <Text style={{ color: colors.inkSecondary }}>You have no open jobs. Post a job first, then invite workers to it.</Text>
+          ) : null}
           {activeJobs?.map((j) => {
             const isSelected = selectedJobId === j.id;
             const applied = invitingWorker?.appliedTo.includes(j.id);
@@ -429,6 +451,7 @@ const styles = StyleSheet.create({
   },
   availabilityText: {
     fontSize: 12,
+    flex: 1,
   },
   inviteBtn: {
     flexDirection: 'row',

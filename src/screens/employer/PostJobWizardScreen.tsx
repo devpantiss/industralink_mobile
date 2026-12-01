@@ -405,6 +405,7 @@ export const PostJobWizardScreen: React.FC = () => {
     title: f.title || 'Job title',
     trade: f.trade ?? 'other',
     sector: company.data?.sector ?? 'metals',
+    customSector: company.data?.customSector,
     location: { city: f.city, state: f.state ?? '' },
     payMin: num(f.payMin),
     payMax: num(f.payMax),
