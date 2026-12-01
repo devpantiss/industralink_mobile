@@ -63,7 +63,7 @@ export const authApi = {
     return res.data;
   },
 
-  async getMe(token: string): Promise<User> {
+  async getMe(): Promise<User> {
     const res = await apiClient.get('/auth/me');
     return res.data;
   },

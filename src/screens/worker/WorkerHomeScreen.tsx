@@ -1,6 +1,5 @@
 import { jobsForTrade, tWorkerTrade } from '../../lib/customTrade';
 import React, { useMemo, useState } from 'react';
-import { Toggle } from '../../components/ui/Toggle';
 import { useTabBarSpace } from '../../components/layout/TabBar';
 import { KeyboardScrollView } from '../../components/ui/KeyboardScrollView';
 import { View, StyleSheet, TouchableOpacity, Pressable } from 'react-native';
@@ -16,13 +15,11 @@ import {
   Search,
   SlidersHorizontal,
   ArrowRight,
-  MessageCircle,
   ChevronRight,
   X,
   Send,
   Bookmark,
 } from '../../components/ui/icons';
-import * as Haptics from 'expo-haptics';
 import type { WorkerStackParamList, WorkerTabParamList } from '../../navigation/types';
 import { ListSkeleton, Skeleton } from '../../components/ui/Skeleton';
 import { Screen } from '../../components/layout/Screen';
@@ -57,7 +54,6 @@ export const WorkerHomeScreen: React.FC = () => {
   const qc = useQueryClient();
 
   const [q, setQ] = useState('');
-  const [waAlerts, setWaAlerts] = useState(true);
 
   const goTab = (screen: keyof WorkerTabParamList) => navigation.navigate('WorkerTabs', { screen });
 
@@ -294,27 +290,6 @@ export const WorkerHomeScreen: React.FC = () => {
             <ArrowRight size={16} color={colors.primary} />
           </TouchableOpacity>
         )}
-
-        {/* WhatsApp alerts */}
-        <View style={[styles.waCard, { backgroundColor: colors.surfaceMuted }]}>
-          <View style={[styles.waIcon, { backgroundColor: colors.tiles.green.bg }]}>
-            <MessageCircle size={22} color={colors.tiles.green.text} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={[styles.waTitle, { color: colors.ink }]}>{t('Job alerts on WhatsApp')}</Text>
-            <Text style={[styles.waDesc, { color: colors.inkSecondary }]}>{t('New jobs for your trade, near you')}</Text>
-          </View>
-          <Toggle
-            value={waAlerts}
-            onValueChange={(v) => {
-              Haptics.selectionAsync().catch(() => {});
-              setWaAlerts(v);
-            }}
-            trackColor={{ false: colors.borderStrong, true: colors.primary }}
-            thumbColor="#FFFFFF"
-            accessibilityLabel={t('Job alerts on WhatsApp')}
-          />
-        </View>
       </KeyboardScrollView>
     </Screen>
   );
@@ -403,8 +378,4 @@ const styles = StyleSheet.create({
   },
   allBtnText: { fontSize: 15, fontWeight: '700' },
 
-  waCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 14, marginTop: 20 },
-  waIcon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  waTitle: { fontSize: 15, fontWeight: '700' },
-  waDesc: { fontSize: 13, marginTop: 2 },
 });

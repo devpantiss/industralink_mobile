@@ -31,7 +31,7 @@ export const adminApi = {
     await apiClient.post(`/admin/verifications/${kind || 'company'}/${id}`, { decision, reason });
   },
 
-  async getUsers(params?: { role?: string; q?: string }): Promise<AdminUserRow[]> {
+  async getUsers(params?: { role?: string; q?: string; status?: AccountStatus }): Promise<AdminUserRow[]> {
     // The API lists one role at a time; "All" asks for both and merges them, newest first.
     if (params?.role === 'worker' || params?.role === 'employer') {
       return (await apiClient.get('/admin/users', { params })).data;

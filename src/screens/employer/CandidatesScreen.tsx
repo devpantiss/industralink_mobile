@@ -9,7 +9,7 @@ import {
 import { Text, TextInput } from '../../components/ui/Text';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Search } from '../../components/ui/icons';
+import { Check, ChevronDown, Search } from '../../components/ui/icons';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { ListSkeleton } from '../../components/ui/Skeleton';
 import { Screen } from '../../components/layout/Screen';
@@ -21,6 +21,7 @@ import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
 import { t } from '../../lib/i18n';
 import { RejectSheet } from '../../components/domain/PipelineSheets';
+import { Sheet } from '../../components/ui/Sheet';
 import { Button } from '../../components/ui/Button';
 import { errorText } from '../../lib/errors';
 import type { ApplicationStage } from '../../types';
@@ -34,16 +35,22 @@ export const CandidatesScreen: React.FC = () => {
 
   const [q, setQ] = useState('');
   const [stageFilter, setStageFilter] = useState<ApplicationStage | ''>('');
+  const [jobId, setJobId] = useState('');
+  const [choosingJob, setChoosingJob] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const [rejecting, setRejecting] = useState(false);
   const qc = useQueryClient();
   const showToast = useUiStore((s) => s.showToast);
 
+  const params = { stage: stageFilter || undefined, jobId: jobId || undefined };
   const { data: candidates, isLoading, isError, refetch } = useQuery({
-    queryKey: queryKeys.employer.allCandidates({ stage: stageFilter || undefined }),
-    queryFn: () => employerApi.getAllCandidates({ stage: stageFilter || undefined }),
+    queryKey: queryKeys.employer.allCandidates(params),
+    queryFn: () => employerApi.getAllCandidates(params),
   });
+  const { data: allJobs } = useQuery({ queryKey: queryKeys.employer.jobs(), queryFn: () => employerApi.getJobs() });
+  const jobs = (allJobs ?? []).filter((j) => j.status !== 'draft');
+  const jobName = jobId ? (jobs.find((j) => j.id === jobId)?.title ?? 'One job') : 'All jobs';
 
   const filtered = useMemo(() => {
     const list = candidates ?? [];
@@ -119,9 +126,23 @@ export const CandidatesScreen: React.FC = () => {
         </View>
 
         {/* Stage filter */}
-        <FilterChips<'' | ApplicationStage> options={stages} value={stageFilter} onChange={setStageFilter} style={styles.stageChipsRow} />
+        <FilterChips<'' | ApplicationStage> options={stages} value={stageFilter} onChange={(s) => { setStageFilter(s); setPicked([]); }} style={styles.stageChipsRow} />
         <View style={styles.toolRow}>
-          <Text style={[styles.sortNote, { color: colors.inkMuted }]}>{t('Newest first')}</Text>
+          <TouchableOpacity
+            onPress={() => setChoosingJob(true)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`Job: ${jobName}. Tap to change.`}
+            style={[
+              styles.jobBtn,
+              { borderColor: jobId ? colors.primary : colors.border, backgroundColor: jobId ? colors.primarySoft : colors.surface },
+            ]}
+          >
+            <Text style={[styles.jobBtnText, { color: jobId ? colors.primary : colors.inkSecondary }]} numberOfLines={1}>
+              {jobName}
+            </Text>
+            <ChevronDown size={16} color={jobId ? colors.primary : colors.inkMuted} />
+          </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
               setSelecting(!selecting);
@@ -183,6 +204,31 @@ export const CandidatesScreen: React.FC = () => {
         </View>
       ) : null}
 
+      <Sheet visible={choosingJob} onClose={() => setChoosingJob(false)} title="Show candidates of" maxHeight={0.7}>
+        {[{ id: '', title: 'All jobs', meta: '' }, ...jobs.map((j) => ({ id: j.id, title: j.title, meta: `${j.location.city}${j.status === 'closed' ? ' · Closed' : ''}` }))].map((j) => {
+          const on = j.id === jobId;
+          return (
+            <TouchableOpacity
+              key={j.id || 'all'}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                setJobId(j.id);
+                setPicked([]);
+                setChoosingJob(false);
+              }}
+              style={[styles.jobRow, { borderBottomColor: colors.border }]}
+            >
+              <View style={styles.flex}>
+                <Text style={[styles.jobRowTitle, { color: on ? colors.primary : colors.ink }]} numberOfLines={1}>{j.title}</Text>
+                {j.meta ? <Text style={[styles.jobRowMeta, { color: colors.inkMuted }]} numberOfLines={1}>{j.meta}</Text> : null}
+              </View>
+              {on && <Check size={20} color={colors.primary} />}
+            </TouchableOpacity>
+          );
+        })}
+      </Sheet>
+
       <RejectSheet
         key={`bulk${rejecting}`}
         visible={rejecting}
@@ -196,7 +242,12 @@ export const CandidatesScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  sortNote: { fontSize: 13, fontWeight: '600', flex: 1 },
+  flex: { flex: 1 },
+  jobBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1 },
+  jobBtnText: { fontSize: 13.5, fontWeight: '600', flexShrink: 1 },
+  jobRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  jobRowTitle: { fontSize: 15, fontWeight: '600' },
+  jobRowMeta: { fontSize: 12.5, marginTop: 1 },
   topContainer: {
     paddingHorizontal: 16,
     paddingTop: 12,
@@ -226,7 +277,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
   },
-  toolRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  toolRow: { flexDirection: 'row', gap: 12, alignItems: 'center', justifyContent: 'space-between' },
   bulkBar: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth },
   bulkRow: { flexDirection: 'row', gap: 12 },
   stageChipsRow: {

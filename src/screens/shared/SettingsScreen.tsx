@@ -29,7 +29,7 @@ import { typography } from '../../theme/typography';
 
 export const SettingsScreen: React.FC = () => {
   const { colors, themePref, setThemePref, language, setLanguage, showToast } = useUiStore();
-  const { user, role, logout, updateUser } = useAuthStore();
+  const { user, role, logout, updateUser, refreshUser } = useAuthStore();
   const currentLang = language;
   const qc = useQueryClient();
   const navigation = useNavigation<any>();
@@ -57,6 +57,10 @@ export const SettingsScreen: React.FC = () => {
 
   // Phone notifications. Read again when coming back, e.g. from the phone's own settings.
   const appActive = useAppActive();
+  // A password may have been set on the web meanwhile.
+  useEffect(() => {
+    if (appActive) void refreshUser();
+  }, [appActive, refreshUser]);
   const [push, setPush] = useState<PushState | null>(null);
   useEffect(() => {
     if (pushSupported && appActive) getPushState().then(setPush).catch(() => {});
@@ -184,40 +188,19 @@ export const SettingsScreen: React.FC = () => {
 
 
         {/* Alerts */}
-        {(push || (role !== 'admin' && settings)) && (
+        {push && (
           <Card style={styles.card}>
             <SectionTitle icon={Bell} tone={colors.tiles.orange}>{t('Alerts')}</SectionTitle>
-            {push && (
-              <SettingSwitch
-                label={t('Phone notifications')}
-                hint={
-                  push === 'blocked'
-                    ? t('Blocked in your phone settings. Turn on to open them.')
-                    : t('Messages and job updates on this phone.')
-                }
-                value={push === 'on'}
-                onChange={togglePush}
-              />
-            )}
-            {role !== 'admin' && settings && (<>
             <SettingSwitch
-              label={role === 'worker' ? t('New jobs that match me') : 'New applicants on my jobs'}
-              value={settings.jobAlerts}
-              onChange={(v) => saveSettings.mutate({ jobAlerts: v })}
+              label={t('Phone notifications')}
+              hint={
+                push === 'blocked'
+                  ? t('Blocked in your phone settings. Turn on to open them.')
+                  : t('Messages and job updates on this phone.')
+              }
+              value={push === 'on'}
+              onChange={togglePush}
             />
-            <SettingSwitch
-              label={t('SMS')}
-              hint={role === 'worker' ? t('Interview and offer updates by SMS.') : undefined}
-              value={settings.smsAlerts}
-              onChange={(v) => saveSettings.mutate({ smsAlerts: v })}
-            />
-            <SettingSwitch
-              label="WhatsApp"
-              hint={role === 'worker' ? t('Job alerts and updates on WhatsApp.') : undefined}
-              value={settings.whatsappAlerts}
-              onChange={(v) => saveSettings.mutate({ whatsappAlerts: v })}
-            />
-            </>)}
           </Card>
         )}
 

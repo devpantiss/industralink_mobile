@@ -20,9 +20,10 @@ import { adminApi } from '../../api/adminApi';
 import { queryKeys } from '../../api/keys';
 import { useUiStore } from '../../store/uiStore';
 import { formatDate, formatPhone } from '../../lib/format';
-import type { AdminUserRow } from '../../types';
+import type { AccountStatus, AdminUserRow } from '../../types';
 import { shadows } from '../../theme/shadows';
 import { PullToRefresh } from '../../components/ui/PullToRefresh';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { EmptyState } from '../../components/ui/EmptyState';
 
 type RoleKey = 'all' | 'worker' | 'employer';
@@ -35,12 +36,13 @@ export const UsersManagementScreen: React.FC = () => {
   const showToast = useUiStore((s) => s.showToast);
   const qc = useQueryClient();
   const [role, setRole] = useState<RoleKey>('all');
+  const [status, setStatus] = useState<AccountStatus | 'any'>('any');
   const [q, setQ] = useState('');
   const [target, setTarget] = useState<AdminUserRow | null>(null);
   const [reason, setReason] = useState(SUSPEND_REASONS[0]!);
   const [detail, setDetail] = useState('');
 
-  const params = { role: role === 'all' ? undefined : role, q: q.trim() || undefined };
+  const params = { role: role === 'all' ? undefined : role, q: q.trim() || undefined, status: status === 'any' ? undefined : status };
   const list = useQuery({ queryKey: queryKeys.admin.users(params), queryFn: () => adminApi.getUsers(params) });
 
   const toggle = useMutation({
@@ -111,8 +113,21 @@ export const UsersManagementScreen: React.FC = () => {
           ]}
         />
 
+        <FilterChips<AccountStatus | 'any'>
+          style={styles.statusChips}
+          value={status}
+          onChange={setStatus}
+          options={[
+            { key: 'any', label: 'Any status' },
+            { key: 'active', label: 'Active' },
+            { key: 'blocked', label: 'Blocked' },
+          ]}
+        />
+
         {list.isLoading ? (
           <ListSkeleton />
+        ) : list.isError && !list.data ? (
+          <ErrorState onRetry={() => void list.refetch()} message={errorText(list.error)} />
         ) : !list.data?.length ? (
           <EmptyState art="people" title="No one found" />
         ) : (
@@ -139,7 +154,7 @@ export const UsersManagementScreen: React.FC = () => {
                 <View style={[styles.foot, { borderTopColor: colors.border }]}>
                   <View style={styles.pills}>
                     <Pill
-                      text={blocked ? 'Blocked' : 'Active'}
+                      text={blocked ? 'Blocked' : u.status === 'pending' ? 'Pending' : 'Active'}
                       bg={blocked ? colors.dangerBg : colors.successBg}
                       fg={blocked ? colors.dangerFg : colors.successFg}
                     />
@@ -251,7 +266,8 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, marginTop: 2, marginBottom: 14, lineHeight: 18 },
   search: { height: 46, borderRadius: 23, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 8 },
   searchInput: { flex: 1, fontSize: 14 },
-  chips: { paddingVertical: 12 },
+  chips: { paddingTop: 12, paddingBottom: 8 },
+  statusChips: { paddingBottom: 12 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 10, gap: 12, ...shadows.card },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { fontSize: 15, fontWeight: '700' },

@@ -51,7 +51,7 @@ export const employerApi = {
     return res.data;
   },
 
-  async getAllCandidates(params?: { stage?: string; q?: string }): Promise<Candidate[]> {
+  async getAllCandidates(params?: { stage?: string; q?: string; jobId?: string }): Promise<Candidate[]> {
     const res = await apiClient.get('/employer/candidates', { params });
     return res.data;
   },

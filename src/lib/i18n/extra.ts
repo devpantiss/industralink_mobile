@@ -586,3 +586,42 @@ Object.assign(EXTRA_OR, {
   'No connection. Check your internet and try again.': 'ଇଣ୍ଟରନେଟ୍ ନାହିଁ। ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   'Something went wrong. Please try again.': 'କିଛି ଭୁଲ ହେଲା। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
 });
+
+Object.assign(EXTRA_HI, {
+  'Shared by the worker with you for this application.': 'कामगार ने इस आवेदन के लिए आपको दिया है।',
+  'Shared with the admin team for review.': 'जाँच के लिए एडमिन टीम को दिया गया है।',
+  'Choose a date': 'तारीख चुनें',
+  'Choose a time': 'समय चुनें',
+  'Say hello': 'नमस्ते कहें',
+  'Chat': 'चैट',
+});
+
+Object.assign(EXTRA_OR, {
+  'Employers you apply to can see this. ID proof is shown only after they shortlist you.': 'ଆପଣ ଆବେଦନ କରିଥିବା କମ୍ପାନୀ ଏହା ଦେଖିପାରିବେ। ପରିଚୟ ପତ୍ର କେବଳ ଆପଣଙ୍କୁ ବାଛିବା ପରେ ଦେଖାଯାଏ।',
+  'Shared by the worker with you for this application.': 'ଏହି ଆବେଦନ ପାଇଁ କର୍ମଚାରୀ ଆପଣଙ୍କୁ ଦେଇଛନ୍ତି।',
+  'Shared with the admin team for review.': 'ଯାଞ୍ଚ ପାଇଁ ଆଡମିନ୍ ଟିମ୍‌କୁ ଦିଆଯାଇଛି।',
+  'No preview available for this file.': 'ଏହି ଫାଇଲ୍ ଏଠାରେ ଦେଖାଯାଇପାରିବ ନାହିଁ।',
+  'Type': 'ପ୍ରକାର',
+  'Size': 'ଆକାର',
+  'Added': 'ଯୋଡ଼ାଯାଇଛି',
+  'Open full size': 'ବଡ଼ କରି ଖୋଲନ୍ତୁ',
+  'Enter a 6-digit pincode, or leave it empty.': '6 ଅଙ୍କର ପିନକୋଡ୍ ଦିଅନ୍ତୁ, କିମ୍ବା ଖାଲି ଛାଡ଼ନ୍ତୁ।',
+  'Choose a date': 'ତାରିଖ ବାଛନ୍ତୁ',
+  'Choose a time': 'ସମୟ ବାଛନ୍ତୁ',
+  'Open': 'ଖୋଲନ୍ତୁ',
+  'Say hello': 'ନମସ୍କାର କୁହନ୍ତୁ',
+  'Draft text. The final wording will replace this.': 'ଏହା ଖସଡ଼ା ଲେଖା। ଶେଷ ଲେଖା ପରେ ଆସିବ।',
+  'Chat': 'ଚାଟ୍',
+  'Enter a 10-digit mobile number that starts with 6, 7, 8 or 9.': '6, 7, 8 କିମ୍ବା 9 ରୁ ଆରମ୍ଭ ହେଉଥିବା 10 ଅଙ୍କର ମୋବାଇଲ୍ ନମ୍ବର ଦିଅନ୍ତୁ।',
+  'By continuing you agree to our': 'ଆଗକୁ ବଢ଼ିଲେ ଆପଣ ଏଥିରେ ରାଜି:',
+  'Choose your trade.': 'ଆପଣଙ୍କ କାମ ବାଛନ୍ତୁ।',
+  'Choose how much experience you have.': 'ଆପଣଙ୍କ ଅଭିଜ୍ଞତା ବାଛନ୍ତୁ।',
+  'Enter your date of birth.': 'ଆପଣଙ୍କ ଜନ୍ମ ତାରିଖ ଦିଅନ୍ତୁ।',
+  'Enter your city or district.': 'ଆପଣଙ୍କ ସହର କିମ୍ବା ଜିଲ୍ଲା ଲେଖନ୍ତୁ।',
+  'Choose your state.': 'ଆପଣଙ୍କ ରାଜ୍ୟ ବାଛନ୍ତୁ।',
+  'Choose when you can join.': 'କେବେ ଯୋଗ ଦେଇପାରିବେ ବାଛନ୍ତୁ।',
+  'Step': 'ପଦକ୍ଷେପ',
+  'Where you live now': 'ଆପଣ ଏବେ ଯେଉଁଠି ରହୁଛନ୍ତି',
+  'I can join': 'ମୁଁ ଯୋଗ ଦେଇପାରିବି',
+  'Expected pay (₹ per month), optional': 'ଆଶା କରୁଥିବା ଦରମା (ମାସକୁ ₹), ଇଚ୍ଛା ହେଲେ',
+});

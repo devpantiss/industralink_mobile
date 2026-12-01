@@ -19,7 +19,7 @@ import { Text } from '../../components/ui/Text';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
-import { Bookmark, Building2, LifeBuoy, Settings as SettingsIcon, BadgeCheck, Camera, FileText, Upload, Star, LogOut, Plus, Pencil, Trash2, Image as ImageIcon } from '../../components/ui/icons';
+import { Bookmark, Building2, LifeBuoy, Settings as SettingsIcon, Camera, FileText, Upload, Star, LogOut, Plus, Pencil, Trash2, Image as ImageIcon } from '../../components/ui/icons';
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs';
 import { Screen } from '../../components/layout/Screen';
 import { AppHeader } from '../../components/layout/AppHeader';
@@ -209,12 +209,6 @@ export const WorkerProfileScreen: React.FC = () => {
             <View style={styles.profileTextInfo}>
               <View style={styles.nameBadgeRow}>
                 <Text style={[styles.profileName, { color: colors.ink }]}>{profile.name}</Text>
-                <View style={[styles.verifiedPill, { backgroundColor: colors.successBg }]}>
-                  <BadgeCheck size={12} color={colors.successFg} />
-                  <Text style={[styles.verifiedPillText, { color: colors.successFg }]}>
-                    {t('Mobile verified')}
-                  </Text>
-                </View>
               </View>
 
               <Text style={[styles.profileTradeSubtitle, { color: colors.inkSecondary }]}>
@@ -619,18 +613,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     letterSpacing: -0.3,
-  },
-  verifiedPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 999,
-  },
-  verifiedPillText: {
-    fontSize: 11,
-    fontWeight: '700',
   },
   profileTradeSubtitle: {
     fontSize: 13,

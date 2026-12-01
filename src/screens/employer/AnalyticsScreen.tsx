@@ -17,6 +17,8 @@ import { useUiStore } from '../../store/uiStore';
 import type { TileColors } from '../../theme/colors';
 import { shadows } from '../../theme/shadows';
 import { PullToRefresh } from '../../components/ui/PullToRefresh';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { errorText } from '../../lib/errors';
 import { EmptyState } from '../../components/ui/EmptyState';
 
 /** Hiring numbers: speed, fill rate, where applicants come from, and each job's steps (web: Analytics). */
@@ -27,7 +29,8 @@ export const AnalyticsScreen: React.FC = () => {
   const a = q.data;
 
   const body = () => {
-    if (q.isLoading || !a) return <ListSkeleton count={3} />;
+    if (q.isError && !a) return <ErrorState onRetry={() => void q.refetch()} message={errorText(q.error)} />;
+    if (!a) return <ListSkeleton count={3} />;
     if (a.totalApplicants === 0)
       return (
         <EmptyState art="chart" title="No numbers yet" description="Numbers appear once people start applying to your jobs." />

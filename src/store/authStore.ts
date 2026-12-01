@@ -22,6 +22,8 @@ interface AuthStoreState {
   logout: () => Promise<void>;
   loginAsDemo: (role: Role) => Promise<void>;
   updateUser: (partial: Partial<User>) => void;
+  /** Gets the account from the server: it may have changed on another device. Offline: keeps what we have. */
+  refreshUser: () => Promise<void>;
 }
 
 /** Saves the login on the phone and shows the signed-in app. */
@@ -50,6 +52,7 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
           role: user.role,
           isLoading: false,
         });
+        void get().refreshUser();
       } else {
         // No saved session: show the login screen.
         set({ isAuthenticated: false, isLoading: false });
@@ -106,6 +109,18 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
         : { email: role === 'employer' ? 'hr@konark.demo' : 'admin@industrialink.demo' };
     const { token, user } = await authApi.devLogin(body);
     await signIn(token, user, set);
+  },
+
+  refreshUser: async () => {
+    const { token } = get();
+    if (!token) return;
+    try {
+      const user = await authApi.getMe();
+      // Logged out, or in as someone else, while we waited: drop the answer.
+      if (get().token === token) get().updateUser(user);
+    } catch {
+      // Offline, or the session ended (the next request logs out).
+    }
   },
 
   updateUser: (partial: Partial<User>) => {
