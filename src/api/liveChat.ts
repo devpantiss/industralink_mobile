@@ -163,8 +163,14 @@ function startLiveChat(qc: QueryClient): () => void {
 /** Keeps the live connection open while this screen is shown (the logged-in app root). */
 export function useLiveChat() {
   const qc = useQueryClient();
-  useEffect(() => startLiveChat(qc), [qc]);
+  useEffect(() => (LIVE_CHAT_OFF ? undefined : startLiveChat(qc)), [qc]);
 }
+
+/**
+ * EXPO_PUBLIC_LIVE_CHAT=off: don't open the live connection at all (for a backend host that
+ * can't keep one open, like Vercel). Chats then refresh every few seconds instead.
+ */
+const LIVE_CHAT_OFF = process.env.EXPO_PUBLIC_LIVE_CHAT === 'off';
 
 /** Tell the other side "typing…" (sent at most every 2.5 s per chat). */
 export function sendTyping(applicationId: string) {

@@ -33,6 +33,14 @@ async function signIn(token: string, user: User, set: (state: Partial<AuthStoreS
   set({ token, user, isAuthenticated: true, role: user.role });
 }
 
+/** Accounts from the backend's demo data (prisma/seed.ts). */
+const DEMO_PASSWORD = 'demo1234';
+const DEMO_ACCOUNTS: Record<Role, { email: string; role?: 'worker' | 'employer' }> = {
+  worker: { email: 'ramesh.kumar@worker.demo', role: 'worker' },
+  employer: { email: 'hr@konark.demo', role: 'employer' },
+  admin: { email: 'admin@industrialink.demo' },
+};
+
 export const useAuthStore = create<AuthStoreState>((set, get) => ({
   user: null,
   token: null,
@@ -102,12 +110,10 @@ export const useAuthStore = create<AuthStoreState>((set, get) => ({
   },
 
   loginAsDemo: async (role: Role) => {
-    // The backend's test login (local development only) with its demo accounts.
-    const body =
-      role === 'worker'
-        ? { phone: '9876543210' }
-        : { email: role === 'employer' ? 'hr@konark.demo' : 'admin@industrialink.demo' };
-    const { token, user } = await authApi.devLogin(body);
+    // The demo data's accounts, with the normal email + password login (works online too,
+    // where the backend's test login is off).
+    const demo = DEMO_ACCOUNTS[role];
+    const { token, user } = await authApi.loginWithEmail(demo.email, DEMO_PASSWORD, demo.role);
     await signIn(token, user, set);
   },
 

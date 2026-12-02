@@ -21,8 +21,11 @@ export const authApi = {
     return res.data;
   },
 
-  /** `role` is the tab the person chose; the server refuses the wrong tab (409 WRONG_ROLE). */
-  async loginWithEmail(email: string, password: string, role: 'worker' | 'employer'): Promise<{ token: string; user: User }> {
+  /**
+   * `role` is the tab the person chose; the server refuses the wrong tab (409 WRONG_ROLE).
+   * Admins log in without one.
+   */
+  async loginWithEmail(email: string, password: string, role?: 'worker' | 'employer'): Promise<{ token: string; user: User }> {
     const res = await apiClient.post('/auth/login', { email, password, role });
     return res.data;
   },

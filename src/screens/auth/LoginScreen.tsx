@@ -49,6 +49,9 @@ type Audience = 'worker' | 'employer';
 
 const heroImage = require('../../../assets/login.jpg');
 
+/** One-tap demo accounts: always in development, online only when EXPO_PUBLIC_DEMO_LOGIN=true. */
+const SHOW_DEMO_LOGIN = __DEV__ || process.env.EXPO_PUBLIC_DEMO_LOGIN === 'true';
+
 export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -450,8 +453,8 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               </View>
             </Animated.View>
 
-            {/* Quick test logins (backend test login). Development builds only. */}
-            {__DEV__ && (
+            {/* One-tap demo accounts. Development builds, and online builds with EXPO_PUBLIC_DEMO_LOGIN=true. */}
+            {SHOW_DEMO_LOGIN && (
             <View style={styles.demoBarWrapper}>
               <View style={styles.demoDividerRow}>
                 <View style={[styles.demoLine, { backgroundColor: colors.border }]} />

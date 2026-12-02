@@ -1,5 +1,5 @@
 import { LegalScreen } from '../screens/shared/LegalScreen';
-import { useLiveChat } from '../api/liveChat';
+import { useLiveChat, useLiveConnected } from '../api/liveChat';
 import { LinearGradient } from 'expo-linear-gradient';
 import { gradients } from '../theme/effects';
 import React from 'react';
@@ -63,9 +63,11 @@ const Stack = createNativeStackNavigator<EmployerStackParamList>();
 const EmployerTabs: React.FC = () => {
   // Live chat updates while logged in (new messages, typing, seen ticks).
   useLiveChat();
+  // Without the live connection (it can't run on some hosts), refresh unread counts every 20 s.
+  const live = useLiveConnected();
   // New applicants show as a badge on the Candidates tab.
   const summary = useQuery({ queryKey: queryKeys.employer.summary, queryFn: () => employerApi.getSummary() });
-  const threads = useQuery({ queryKey: [...queryKeys.messages.threads, 'employer'], queryFn: () => inboxApi.threads('employer') });
+  const threads = useQuery({ queryKey: [...queryKeys.messages.threads, 'employer'], queryFn: () => inboxApi.threads('employer'), refetchInterval: live ? false : 20_000 });
   const unread = (threads.data ?? []).reduce((sum, th) => sum + th.unread, 0);
 
   return (
